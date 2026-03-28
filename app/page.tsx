@@ -17,8 +17,12 @@ function Instagram(props: React.SVGProps<SVGSVGElement>) {
   );
 }
 import Link from "next/link";
+import { UserButton, SignInButton } from "@clerk/nextjs";
+import { auth } from "@clerk/nextjs/server";
 
-export default function Home() {
+export default async function Home() {
+  const { userId } = await auth();
+
   return (
     <div className="flex flex-col min-h-screen bg-black text-white selection:bg-purple-500/30 overflow-hidden relative">
       {/* Background Gradients */}
@@ -41,10 +45,21 @@ export default function Home() {
             <Link href="#pricing" className="hover:text-white transition-colors">Pricing</Link>
           </nav>
           <div className="flex items-center gap-4">
-            <button className="hidden sm:block text-sm font-medium text-zinc-300 hover:text-white transition-colors">Log in</button>
-            <button className="h-9 px-4 rounded-full bg-white text-black text-sm font-medium hover:bg-zinc-200 transition-colors flex items-center gap-2">
-              Get Started <ArrowRight className="w-4 h-4" />
-            </button>
+            {!userId ? (
+              <>
+                <Link href="/sign-in" className="hidden sm:block text-sm font-medium text-zinc-300 hover:text-white transition-colors">Log in</Link>
+                <Link href="/sign-up" className="h-9 px-4 rounded-full bg-white text-black text-sm font-medium hover:bg-zinc-200 transition-colors flex items-center gap-2">
+                  Get Started <ArrowRight className="w-4 h-4" />
+                </Link>
+              </>
+            ) : (
+              <>
+                <Link href="/dashboard" className="text-sm font-medium text-zinc-300 hover:text-white transition-colors">
+                  Dashboard
+                </Link>
+                <UserButton />
+              </>
+            )}
           </div>
         </div>
       </header>
@@ -66,9 +81,18 @@ export default function Home() {
           </p>
           
           <div className="flex flex-col sm:flex-row items-center gap-4 w-full justify-center animate-in fade-in slide-in-from-bottom-6 duration-1000 delay-500 fill-mode-both">
-            <button className="h-14 px-8 rounded-full bg-gradient-to-r from-purple-600 to-blue-600 text-white font-medium hover:opacity-90 transition-opacity flex items-center gap-2 text-lg shadow-[0_0_40px_rgba(147,51,234,0.3)]">
-              Start Creating for Free <ArrowRight className="w-5 h-5" />
-            </button>
+            {!userId ? (
+              <SignInButton mode="modal" fallbackRedirectUrl="/dashboard" signUpFallbackRedirectUrl="/dashboard">
+                <button className="h-14 px-8 rounded-full bg-gradient-to-r from-purple-600 to-blue-600 text-white font-medium hover:opacity-90 transition-opacity flex items-center gap-2 text-lg shadow-[0_0_40px_rgba(147,51,234,0.3)]">
+                  Start Creating for Free <ArrowRight className="w-5 h-5" />
+                </button>
+              </SignInButton>
+            ) : (
+              <Link href="/dashboard" className="h-14 px-8 rounded-full bg-gradient-to-r from-purple-600 to-blue-600 text-white font-medium hover:opacity-90 transition-opacity flex items-center gap-2 text-lg shadow-[0_0_40px_rgba(147,51,234,0.3)]">
+                Go to Dashboard <ArrowRight className="w-5 h-5" />
+              </Link>
+            )}
+            
             <button className="h-14 px-8 rounded-full bg-white/5 border border-white/10 text-white font-medium hover:bg-white/10 transition-colors flex items-center gap-2 text-lg backdrop-blur-sm">
               <Play className="w-5 h-5" /> Watch Demo
             </button>
@@ -138,9 +162,18 @@ export default function Home() {
             
             <h2 className="text-3xl md:text-5xl font-bold mb-6 relative z-10">Ready to scale your audience?</h2>
             <p className="text-xl text-zinc-400 mb-10 max-w-2xl mx-auto relative z-10">Join thousands of creators who are automating their video content creation and distribution.</p>
-            <button className="h-14 px-8 rounded-full bg-white text-black font-medium hover:bg-zinc-200 transition-colors inline-flex items-center gap-2 text-lg relative z-10">
-              Get Started Now <ArrowRight className="w-5 h-5" />
-            </button>
+            
+            {!userId ? (
+              <SignInButton mode="modal" fallbackRedirectUrl="/dashboard" signUpFallbackRedirectUrl="/dashboard">
+                <button className="h-14 px-8 rounded-full bg-white text-black font-medium hover:bg-zinc-200 transition-colors inline-flex items-center gap-2 text-lg relative z-10">
+                  Get Started Now <ArrowRight className="w-5 h-5" />
+                </button>
+              </SignInButton>
+            ) : (
+              <Link href="/dashboard" className="h-14 px-8 rounded-full bg-white text-black font-medium hover:bg-zinc-200 transition-colors inline-flex items-center gap-2 text-lg relative z-10">
+                Go to Dashboard <ArrowRight className="w-5 h-5" />
+              </Link>
+            )}
           </div>
         </section>
       </main>
